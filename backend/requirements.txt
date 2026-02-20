@@ -1,0 +1,13 @@
+flask
+flask_sqlalchemy
+flask_jwt_extended
+psycopg2-binary
+bcrypt
+numpy
+pandas
+scikit-learn
+apscheduler
+requests
+flask-socketio
+python-socketio
+pymongo

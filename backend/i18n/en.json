@@ -1,0 +1,7 @@
+{
+  "meal_detected": "Food detected — please log your meal.",
+  "confirm_required": "Confirm? Say it again.",
+  "alert_sent": "Done. I buzzed them.",
+  "status": "Status fetched.",
+  "not_found": "Not found"
+}

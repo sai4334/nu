@@ -1,0 +1,49 @@
+hey be an pro in coding the ultrA ONE the one who thinks of all the edge cases and improvements without mentioning 
+
+now create a project Nutri Vitals 
+
+nutri vitals is a smart recommendation system that uses two major factors  hearbeat from max30102 and steps from mpu6050 
+
+using these factors and the food routines of user Create an ML model that recommends the user wt food that he/her should have (based on there region-IMP note) and how much they should workout
+
+the model should be super advanced (create an example dataset for the recommendation of food like create an regional food )
+
+now this model is super effecient 
+
+and this app has an RAG bot that has prompts before hand that responds to user in sassy way 
+
+the bot as an indian neighbour anuty personality this bot should have access to everything(ex: user asks that he should go to home page the bot directly takes him to that page) the bot should have full control over the app but its persistent when there is a serious request asking multiple time to confirm the request. this all things should be kept in mind. this is free groq api.
+
+this is a starting stage so store the memory in json format not the db(like what is users perference  name , age baseed on that the bot replies it has a memory so that its not being werid everytime user chat with it) it a RAG bot so it should remmber some common details
+
+and also add a functionality wher the user can use ther cam to calculate the protein and other measure of the food (only which are familiar and clean) use an free source api that i can use.
+
+add this functionality super effecintly
+
+now the best part 
+
+app as multi language so it easy for regional pepople
+
+as the app agenda is health is not a luxury and everyone should be carful about thrre health
+
+and users can have a small treat after a completly being consistent in the app like they can have a small cheat meal
+
+and users can give there acess to parents adn parents can give access to there childern they can monitor the deit of there loved ones
+
+the the model should calculate the changes in heartbeat while eating heart rate (HR) and causes changes in blood flow (perfusion) to the skin as digestion begins, which the MAX30102 can track.
+
+so we can know if the user actual ate food or steped up out to make a movement of the bosy using the sensors
+
+the ui should be white and neatly alinged the bot should poped in right center and there should be nav buttons and othter important components uses different styles fonts and cool hovers and loading styles and shades wr needed
+
+there should be dash boards and evalutions in the ui 
+
+make it the best
+
+the background should be a 3d like one in the ui
+
+the app should have an camera acess for the caputure of image for  the food calcution needed
+
+create an full app backend server frontend and ml models use flask and keep the app api based 
+
+create the full application using the above mentioned deatils now

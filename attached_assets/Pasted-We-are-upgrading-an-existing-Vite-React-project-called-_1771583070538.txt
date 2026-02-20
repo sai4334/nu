@@ -1,0 +1,217 @@
+We are upgrading an existing Vite + React project called NutriVitals into a
+real-time health monitoring application integrated with physical sensors.
+
+DO NOT recreate frontend.
+DO NOT change styling.
+DO NOT remove components.
+
+Build a Python Flask backend and integrate it cleanly.
+
+====================================================
+CORE APPLICATION FLOW
+====================================================
+
+1. User must Sign Up or Login first.
+2. After login show REAL-TIME dashboard:
+   - Live Pulse (MAX30102)
+   - Live Step Count (MPU6050)
+3. Coin vibration motor must trigger alerts:
+   - meal reminder
+   - hydration reminder
+   - abnormal pulse detection
+
+====================================================
+BACKEND STRUCTURE
+====================================================
+
+Create:
+
+backend/
+  app.py
+  config.py
+  db.py
+  models/
+  routes/
+  services/
+  ml/
+  hardware/
+  scheduler/
+  rag/
+
+Use Flask + SQLAlchemy + JWT Auth.
+
+====================================================
+DATABASE MODELS
+====================================================
+
+User:
+id, name, age, region, email, password_hash,
+height, weight, family_group_id
+
+FamilyLink:
+id, requester_id, linked_user_id, status
+
+SensorReading:
+id, user_id, timestamp,
+heart_rate, spo2, motion, temperature
+
+FoodLog:
+id, user_id, timestamp,
+method(camera/manual),
+food_name, quantity,
+protein, carbs, fat, calories
+
+HealthRisk:
+id, user_id, risk_score, detected_at
+
+====================================================
+SENSOR INTEGRATION SERVICE
+====================================================
+
+Create backend/hardware/sensor_stream.py
+
+This service receives POST data from Raspberry Pi:
+
+/sensor/stream
+
+Payload:
+heart_rate_series
+motion_series
+temperature
+
+Process:
+- smooth signal
+- detect step bursts
+- detect digestion pulse pattern
+- detect fatigue/stress states
+
+Store readings.
+
+====================================================
+DIGESTION DETECTION MODEL
+====================================================
+
+Create ML logic that detects eating using pulse pattern.
+
+Features:
+post-meal HR spike
+perfusion increase
+reduced motion during digestion
+
+If detected:
+trigger vibration motor command
+send API message:
+"Food detected — please log your meal."
+
+====================================================
+HYDRATION MODEL
+====================================================
+
+Use:
+temperature + activity + heart rate variability
+
+Predict dehydration probability.
+Trigger vibration motor alert every dynamic interval.
+
+====================================================
+RISK PREDICTION MODEL
+====================================================
+
+Train model using:
+pulse trends
+food habits
+activity levels
+sleep/movement patterns
+
+Predict:
+cardiac strain risk
+metabolic fatigue risk
+
+Update continuously using incremental learning.
+
+====================================================
+FOOD LOGGING FEATURES
+====================================================
+
+1. Camera-based logging:
+   Use OpenFoodFacts API (free).
+
+2. Manual entry:
+   Accept detailed structured input:
+   portion size
+   preparation type
+   meal category
+   time eaten
+
+Estimate macros and store.
+
+====================================================
+FAMILY MONITORING
+====================================================
+
+Users can link accounts explicitly.
+
+POST /family/connect
+
+Linked users can:
+view health summary
+receive alerts if meal skipped.
+
+If meal not detected within expected time window:
+send notification to parent account.
+
+====================================================
+COIN MOTOR CONTROL
+====================================================
+
+Expose endpoint:
+/hardware/vibrate
+
+Triggered by:
+meal reminder
+hydration reminder
+risk alert
+
+====================================================
+REAL-TIME DASHBOARD API
+====================================================
+
+GET /dashboard/live
+
+Return:
+current HR
+steps
+hydration score
+fatigue score
+last meal status
+
+Use websocket for live updates.
+
+====================================================
+ML RETRAINING
+====================================================
+
+Use APScheduler.
+Retrain models every 6 hours using new data.
+
+====================================================
+MULTILINGUAL SUPPORT
+====================================================
+
+Backend returns message keys.
+Frontend handles translation using JSON dictionaries.
+
+====================================================
+EXPECTED RESULT
+====================================================
+
+System becomes:
+
+sensor-driven health evaluator
+real-time physiological interpreter
+family-connected safety monitor
+adaptive ML recommendation engine
+hardware-feedback capable application.
+
+DO NOT mock any data.
+Everything must come from sensors, DB, or models.

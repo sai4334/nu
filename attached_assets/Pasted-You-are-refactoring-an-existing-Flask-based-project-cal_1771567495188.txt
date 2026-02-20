@@ -1,0 +1,253 @@
+You are refactoring an existing Flask-based project called NutriVitals.
+Convert this prototype into a production-style architecture while keeping it lightweight and runnable locally.
+
+DO NOT rewrite everything blindly.
+Upgrade and modularize the existing codebase.
+
+===========================
+CORE TRANSFORMATION GOALS
+===========================
+
+1. Replace JSON storage with a real database (SQLite for now, structured for PostgreSQL migration).
+2. Add a proper authentication system (registration + login + session tokens).
+3. Create normalized relational schema for:
+   - Users
+   - FamilyLinks
+   - SensorReadings
+   - FoodLogs
+   - Recommendations
+   - ModelFeatures
+4. Add real-time sensor ingestion endpoints.
+5. Add manual food entry with nutrition evaluation using a FREE API.
+6. Implement ML pipeline detecting physiological patterns (resting, eating, stress, abnormal HR).
+7. Add multilingual capability (English default, extensible).
+8. Redesign Aunty assistant personality and convert it to tool-driven controller.
+9. Remove dummy dashboard randomness — make deterministic DB-driven dashboard.
+10. Create a service that consumes sensor data asynchronously and computes features.
+11. Add family monitoring relationships cleanly.
+12. Make system modular and API-first.
+
+===========================
+DATABASE DESIGN
+===========================
+
+Use SQLAlchemy ORM.
+
+Tables:
+
+User:
+- id (PK)
+- name
+- email (unique)
+- password_hash
+- age
+- region
+- weight
+- height
+- role (user / parent / admin)
+- created_at
+
+FamilyLink:
+- id
+- parent_id (FK User)
+- child_id (FK User)
+- permission_level
+
+SensorReading:
+- id
+- user_id
+- timestamp
+- heart_rate
+- spo2
+- motion_intensity
+- perfusion_index
+
+FoodLog:
+- id
+- user_id
+- timestamp
+- food_name
+- quantity
+- calories
+- protein
+- carbs
+- fat
+- source (manual/camera)
+
+Recommendation:
+- id
+- user_id
+- workout_minutes
+- meal_type
+- confidence
+- generated_at
+
+ModelFeature:
+- id
+- user_id
+- resting_hr
+- post_meal_hr_delta
+- activity_score
+- metabolic_state
+
+===========================
+AUTHENTICATION
+===========================
+
+Implement:
+- bcrypt password hashing
+- login returns JWT token
+- decorator for protected routes
+- sessionless auth (mobile friendly)
+
+===========================
+SENSOR INGESTION MODULE
+===========================
+
+Create new service:
+
+services/sensor_pipeline.py
+
+Responsibilities:
+- Accept streaming data from MAX30102 / MPU6050
+- Clean signal (rolling median filter)
+- Detect:
+   resting
+   walking
+   eating spike
+   abnormal cardiovascular load
+- Store derived features in ModelFeature table.
+
+===========================
+ML MODEL (NOT STATIC)
+===========================
+
+Create adaptive model:
+
+ml/metabolic_model.py
+
+Model must:
+- Use last 7 days of SensorReading
+- Identify:
+   metabolic slowdown
+   stress elevation
+   post-meal cardiac response
+- Recommend workout intensity dynamically.
+
+Use:
+GradientBoostingRegressor (lightweight)
+Retrain incrementally every 24h.
+
+===========================
+MANUAL FOOD ENTRY FEATURE
+===========================
+
+Add endpoint:
+
+POST /food/manual
+
+User submits:
+{
+ "food": "2 dosa with chutney"
+}
+
+Use FREE API:
+Edamam Nutrition API OR OpenFoodFacts text search.
+
+Parse quantity using simple NLP:
+detect numbers + units (2, bowl, plate, etc).
+
+Store evaluated macros into FoodLog.
+
+===========================
+REAL DASHBOARD
+===========================
+
+Remove fake dashboard generation.
+
+Create:
+GET /dashboard
+
+Return:
+- today calories
+- activity score
+- HR trend
+- recommendation
+- compliance score
+
+All computed from DB.
+
+===========================
+AUNTY ASSISTANT (REWRITE)
+===========================
+
+Make aunty a FUNCTIONAL AGENT, not chatbot.
+
+rag/aunty_agent.py
+
+Tone:
+- witty
+- slightly dramatic
+- culturally contextual
+- adjusts sass level based on user age
+
+It must:
+- call backend tools
+- trigger navigation commands
+- request confirmations for risky actions
+- summarize compliance weekly.
+
+Use Groq API only for reasoning layer, not memory.
+Memory must come from DB queries.
+
+===========================
+MULTILINGUAL SUPPORT
+===========================
+
+Backend returns message keys, not sentences.
+
+Example:
+"MSG_LOW_ACTIVITY"
+
+Frontend maps translations using i18n JSON files.
+
+===========================
+FAMILY SYSTEM
+===========================
+
+Parents can:
+GET /family/{child_id}/report
+
+Return structured compliance report.
+
+===========================
+PROJECT STRUCTURE TARGET
+===========================
+
+api/
+services/
+ml/
+models/
+rag/
+db/
+routes/
+
+Follow clean separation:
+routes → services → models → db.
+
+===========================
+DO NOT:
+===========================
+
+- Do not add random UI generation.
+- Do not store business data in memory.
+- Do not create fake recommendations.
+
+===========================
+END RESULT
+===========================
+
+The app must behave like a real health analytics backend
+ready to plug into a React frontend and IoT stream.
+
+Implement migrations, seed scripts, and clear configuration file (.env).
